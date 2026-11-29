@@ -1,11 +1,30 @@
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Required, TypedDict, Unpack
 
 from feedgen.feed import FeedGenerator  # type: ignore[import-untyped] # feedgen ships no stubs
 
 from linkblog_commons.record import LinkPost
 
 _EPOCH_FALLBACK = datetime.fromisoformat("1970-01-01T00:00:00+00:00")
+
+
+class FeedMeta(TypedDict, total=False):
+    """The keyword arguments of `generate_feed`."""
+
+    feed_title: Required[str]
+    feed_link: Required[str]
+    feed_id: str | None
+
+
+@dataclass(frozen=True, kw_only=True)
+class _Feed:
+    """`FeedMeta` with defaults. Rejects a missing or unknown keyword."""
+
+    feed_title: str
+    feed_link: str
+    feed_id: str | None = None
 
 
 def _add_entry(fg: FeedGenerator, record: LinkPost, published_dt: datetime) -> None:
@@ -38,15 +57,13 @@ def _add_entry(fg: FeedGenerator, record: LinkPost, published_dt: datetime) -> N
 def generate_feed(
     records: list[LinkPost],
     output_path: str | Path,
-    *,
-    feed_title: str,
-    feed_link: str,
-    feed_id: str | None = None,
+    **meta: Unpack[FeedMeta],
 ) -> Path:
+    feed = _Feed(**meta)
     fg = FeedGenerator()
-    fg.id(feed_id or feed_link)
-    fg.title(feed_title)
-    fg.link(href=feed_link)
+    fg.id(feed.feed_id or feed.feed_link)
+    fg.title(feed.feed_title)
+    fg.link(href=feed.feed_link)
 
     published_dts = []
     for record in records:

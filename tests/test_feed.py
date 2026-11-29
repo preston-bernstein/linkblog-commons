@@ -1,5 +1,7 @@
 import xml.etree.ElementTree as ET
 
+import pytest
+
 from linkblog_commons.feed import generate_feed
 from linkblog_commons.record import LinkPost
 
@@ -171,3 +173,16 @@ def test_generate_feed_is_deterministic_across_calls(tmp_path):
     )
 
     assert output_path_1.read_bytes() == output_path_2.read_bytes()
+
+
+def test_generate_feed_keyword_contract(tmp_path):
+    out = tmp_path / "feed.xml"
+    with pytest.raises(TypeError, match="feed_link"):
+        generate_feed([], out, feed_title="t")
+    with pytest.raises(TypeError, match="feed_titel"):
+        generate_feed([], out, feed_title="t", feed_link="https://e/", feed_titel="x")
+    with pytest.raises(TypeError):
+        generate_feed([], out, "t", "https://e/")
+    assert not out.exists()
+    generate_feed([], out, feed_title="t", feed_link="https://e/", feed_id=None)
+    assert ET.parse(out).getroot().findtext(f"{ATOM_NS}id") == "https://e/"
