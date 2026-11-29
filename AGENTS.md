@@ -40,7 +40,7 @@ Read `CLAUDE.md` first for what this repo is. These rules cover the checks. Run 
 
 - Install: `uv sync` (dev group included).
 - Run anything: `uv run <command>`. Never `pip install` into the environment.
-- The one gate: `bash scripts/py-validate.sh` (ruff check, ruff format --check, type check, pytest).
+- The one gate: `bash scripts/py-validate.sh` (ruff check, ruff format --check, vulture, type check, pytest).
 - Add a dependency: `uv add <pkg>`, or `uv add --dev <pkg>`. Ask before adding a production dependency.
 
 ## Python: Rules
