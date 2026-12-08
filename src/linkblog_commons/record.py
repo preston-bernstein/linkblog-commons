@@ -1,10 +1,32 @@
+import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlparse
 
 from linkblog_commons.errors import LinkBlogError
 
 _DEFAULTS = {"comment": "", "tags": ()}
+_BAD_CHARS = re.compile("[\x00-\x1f\x7f\u2028\u2029]")
+
+
+def _valid_url(url: str) -> bool:
+    if _BAD_CHARS.search(url):
+        return False
+    try:
+        parsed = urlparse(url)
+        host = parsed.hostname
+    except ValueError:
+        return False
+    return parsed.scheme in ("http", "https") and bool(host)
+
+
+def _check_text_fields(url: str, tags: Iterable[object]) -> None:
+    if not _valid_url(url):
+        raise LinkBlogError("invalid_url", fields=["url"])
+    if any(not isinstance(t, str) or _BAD_CHARS.search(t) for t in tags):
+        raise LinkBlogError("invalid_url", fields=["tags"])
 
 
 @dataclass(frozen=True)
@@ -36,6 +58,8 @@ class LinkPost:
             raise LinkBlogError("invalid_timestamp", fields=["published"]) from exc
         if dt.tzinfo is None:
             raise LinkBlogError("invalid_timestamp", fields=["published"])
+
+        _check_text_fields(self.url, self.tags)
 
         # Normalize tags here too (not just in from_dict) so direct
         # construction, as in LinkPost(url=..., published=..., tags=["a","b"]),

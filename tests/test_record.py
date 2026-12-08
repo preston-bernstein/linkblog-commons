@@ -114,3 +114,34 @@ def test_from_dict_malformed_top_level_shape_raises_invalid_json(malformed):
     with pytest.raises(LinkBlogError) as exc_info:
         LinkPost.from_dict(malformed)
     assert exc_info.value.code == "invalid_json"
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "javascript:x",
+        "http://a\r",
+        "https://example.com/\x00",
+        "https://example.com/a\u2028b",
+        "https:///nohost",
+        "ftp://example.com/",
+    ],
+)
+def test_bad_url_raises_invalid_url(url):
+    with pytest.raises(LinkBlogError) as exc_info:
+        LinkPost(url=url, published=VALID_PUBLISHED)
+    assert exc_info.value.code == "invalid_url"
+    assert "url" in exc_info.value.fields
+
+
+@pytest.mark.parametrize("tag", ["a\x00b", "a\rb", "a\nb", "a\u2029b"])
+def test_control_char_in_tag_raises_invalid_url(tag):
+    with pytest.raises(LinkBlogError) as exc_info:
+        LinkPost(url=VALID_URL, published=VALID_PUBLISHED, tags=(tag,))
+    assert exc_info.value.code == "invalid_url"
+    assert "tags" in exc_info.value.fields
+
+
+def test_normal_https_url_and_tags_still_work():
+    post = LinkPost(url=VALID_URL, published=VALID_PUBLISHED, tags=["a", "b"])
+    assert post.tags == ("a", "b")
