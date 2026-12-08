@@ -171,14 +171,21 @@ def test_quote_escapes_backslashes_and_double_quotes():
     assert _quote(r"\"") == r'"\\\""'
 
 
-# 9. A URL containing a raw newline propagates through hugo_render() as an
-#    io_error (title/url front-matter fields are both quoted via _quote()).
-def test_render_url_with_newline_raises_io_error(tmp_path):
-    record = make_record(url="https://example.com/post\nmalicious")
+# 9. A URL containing a raw newline is now rejected at construction as
+#    invalid_url, so it never reaches hugo_render(); _quote() stays as a
+#    second line of defense.
+def test_url_with_newline_rejected_at_construction(tmp_path):
     with pytest.raises(LinkBlogError) as exc_info:
-        hugo_render(record, tmp_path)
-    assert exc_info.value.code == "io_error"
+        make_record(url="https://example.com/post\nmalicious")
+    assert exc_info.value.code == "invalid_url"
     assert list(tmp_path.glob("*.md")) == []
+
+
+def test_quote_raises_io_error_on_carriage_return_and_nul():
+    for bad in ("a\rb", "a\x00b", "a\u2028b"):
+        with pytest.raises(LinkBlogError) as exc_info:
+            _quote(bad)
+        assert exc_info.value.code == "io_error"
 
 
 # 10. hugo_render() raises io_error when content_dir exists but is not

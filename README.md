@@ -26,7 +26,7 @@ Python 3.11 or newer. The one runtime dependency is `feedgen`.
 
 ## Use the CLI
 
-The CLI prints one JSON line. `status` is `ok` or `fail`. On failure, `error.code` is one of `missing_fields`, `invalid_json`, `invalid_timestamp`, `io_error` or `internal_error`. The exit code is 0 on success and 1 on failure.
+The CLI prints one JSON line. `status` is `ok` or `fail`. On failure, `error.code` is one of `missing_fields`, `invalid_json`, `invalid_timestamp`, `invalid_url`, `io_error` or `internal_error`. The exit code is 0 on success and 1 on failure.
 
 Render one post. The output directory must exist and be writable:
 

@@ -41,6 +41,13 @@ repo turns that record into two outputs:
 5. **No credentials in v1.** Nothing here talks to an authenticated
    service. If a future submodule needs one (e.g. cross-posting to
    Bluesky), that's a new, explicit extension to design then.
+6. **Construction validates the record.** `LinkPost` rejects a `url` that is
+   not `http`/`https` with a host, and any ASCII control character (CR, NUL
+   and so on) or U+2028/U+2029 in `url` or a tag. These raise
+   `LinkBlogError("invalid_url", fields=[...])`. The error codes are
+   `missing_fields`, `invalid_json`, `invalid_timestamp`, `invalid_url`,
+   `io_error` and `internal_error`. The URL is checked for shape only; it is
+   never fetched.
 
 ## Status today
 

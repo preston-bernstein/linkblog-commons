@@ -9,10 +9,10 @@ from linkblog_commons.record import LinkPost
 def _quote(value: str) -> str:
     """Double-quote a YAML scalar, escaping backslashes and quotes.
 
-    Raises LinkBlogError("io_error") if the value contains a raw newline,
+    Raises LinkBlogError("io_error") if the value contains a raw newline or other control character,
     which this single-line-scalar quoting strategy can't safely represent.
     """
-    if "\n" in value:
+    if any(c < " " or c in "\x7f\u2028\u2029" for c in value):
         raise LinkBlogError("io_error")
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
