@@ -113,6 +113,6 @@ def main(argv: list[str] | None = None) -> int:
     except LinkBlogError as e:
         _emit(_envelope("fail", None, {"code": e.code, "fields": list(e.fields)}))
         return 1
-    except Exception:  # noqa: BLE001 -- a shell caller must never see a raw traceback on stdout
+    except Exception:  # noqa: BLE001 -- no other option: a shell caller must never see a raw traceback on stdout
         _emit(_envelope("fail", None, {"code": "internal_error", "fields": []}))
         return 1

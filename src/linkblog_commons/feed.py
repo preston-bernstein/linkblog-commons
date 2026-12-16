@@ -3,7 +3,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Required, TypedDict, Unpack
 
-from feedgen.feed import FeedGenerator  # type: ignore[import-untyped] # feedgen ships no stubs
+from feedgen.feed import (  # type: ignore[import-untyped] # no other option: feedgen has no stubs
+    FeedGenerator,
+)
 
 from linkblog_commons.record import LinkPost
 
