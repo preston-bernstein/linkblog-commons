@@ -293,6 +293,17 @@ def test_main_unanticipated_exception_maps_to_internal_error(tmp_path, capsys, m
     }
 
 
+def test_main_unanticipated_exception_is_logged_with_its_traceback(tmp_path, caplog, monkeypatch):
+    def _boom(record, output_dir):
+        raise RuntimeError("something no LinkBlogError branch expects")
+
+    monkeypatch.setattr("linkblog_commons.cli.hugo_render", _boom)
+
+    main(_render_argv(tmp_path))
+
+    assert any(r.exc_info and r.exc_info[0] is RuntimeError for r in caplog.records)
+
+
 # --- Subprocess: stdin feed ---------------------------------------------------
 
 

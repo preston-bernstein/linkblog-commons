@@ -1,5 +1,6 @@
 import argparse
 import json
+import logging
 import sys
 from typing import Any
 
@@ -7,6 +8,8 @@ from linkblog_commons.errors import LinkBlogError
 from linkblog_commons.feed import generate_feed
 from linkblog_commons.record import LinkPost
 from linkblog_commons.render import hugo_render
+
+logger = logging.getLogger(__name__)
 
 
 def _build_render_parser(
@@ -113,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     except LinkBlogError as e:
         _emit(_envelope("fail", None, {"code": e.code, "fields": list(e.fields)}))
         return 1
-    except Exception:  # noqa: BLE001 -- no other option: a shell caller must never see a raw traceback on stdout
+    except Exception:
+        # The traceback goes to stderr through logging; stdout carries only the JSON envelope.
+        logger.exception("unanticipated error")
         _emit(_envelope("fail", None, {"code": "internal_error", "fields": []}))
         return 1
