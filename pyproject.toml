@@ -41,7 +41,7 @@ line-length = 100
 
 [tool.ruff.lint]
 # Pinned on purpose: ruff's default set changes between releases. An empty ignore list means
-# every exception is a decision made in a code comment (# noqa: CODE -- reason), not in config.
+# there are no exceptions: fix the code.
 select = [
   "E", "F", "I", "N", "UP",
   "S", "B", "BLE",
@@ -59,6 +59,7 @@ ignore = []
 [tool.mypy]
 strict = true
 files = ["src"]
+mypy_path = "stubs"
 
 [tool.vulture]
 # Dead code (python-uv pack).
