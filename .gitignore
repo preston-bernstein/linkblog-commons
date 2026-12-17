@@ -6,5 +6,6 @@ dist/
 .env
 .env.*
 !.env.example
-.ci-tools/
-ci/node_modules/
+.hypothesis/
+coverage.xml
+.coverage

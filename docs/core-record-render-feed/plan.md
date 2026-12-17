@@ -95,20 +95,23 @@ named design decision, not left for the implementer to guess:
 @dataclass(frozen=True)
 class LinkPost:
     url: str
-    published: str            # ISO-8601 timestamp string; presence,
-                               # parseability, AND timezone-awareness are
-                               # all checked in __post_init__ (see below)
-                               # — construction is the single validation
-                               # gate for this field, not a presence check
-                               # here plus a format/tzinfo check later,
-                               # deep inside feed.py
-    comment: str = ""          # plain text or markdown, no length limit
-    tags: tuple[str, ...] = () # zero or more strings; tuple, not list, to
-                               # keep the record genuinely immutable/hashable
+    published: str  # ISO-8601 timestamp string; presence,
+    # parseability, AND timezone-awareness are
+    # all checked in __post_init__ (see below)
+    # — construction is the single validation
+    # gate for this field, not a presence check
+    # here plus a format/tzinfo check later,
+    # deep inside feed.py
+    comment: str = ""  # plain text or markdown, no length limit
+    tags: tuple[str, ...] = ()  # zero or more strings; tuple, not list, to
+    # keep the record genuinely immutable/hashable
 
     def __post_init__(self) -> None:
-        missing = [f for f in ("url", "published")
-                   if not getattr(self, f) or not str(getattr(self, f)).strip()]
+        missing = [
+            f
+            for f in ("url", "published")
+            if not getattr(self, f) or not str(getattr(self, f)).strip()
+        ]
         if missing:
             raise LinkBlogError("missing_fields", fields=missing)
 
@@ -162,16 +165,17 @@ class LinkPost:
 ```python
 # errors.py
 LinkBlogErrorCode = Literal[
-    "missing_fields",     # LinkPost missing url and/or published
-    "invalid_json",       # feed subcommand's input isn't a JSON array of objects
+    "missing_fields",  # LinkPost missing url and/or published
+    "invalid_json",  # feed subcommand's input isn't a JSON array of objects
     "invalid_timestamp",  # published isn't parseable ISO-8601 or lacks tzinfo
-                           # (raised by LinkPost.__post_init__, at construction
-                           # time — not deferred to feed.py)
-    "io_error",           # output path/dir not writable, content_dir missing,
-                           # or a front-matter value the serializer can't
-                           # safely quote
-    "internal_error",     # catch-all for anything unanticipated (CLI only)
+    # (raised by LinkPost.__post_init__, at construction
+    # time — not deferred to feed.py)
+    "io_error",  # output path/dir not writable, content_dir missing,
+    # or a front-matter value the serializer can't
+    # safely quote
+    "internal_error",  # catch-all for anything unanticipated (CLI only)
 ]
+
 
 class LinkBlogError(Exception):
     def __init__(self, code: LinkBlogErrorCode, fields: Sequence[str] = ()) -> None:
